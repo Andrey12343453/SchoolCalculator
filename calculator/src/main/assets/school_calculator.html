@@ -15,15 +15,15 @@ header{display:flex;align-items:center;justify-content:space-between}
 .brand{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-weight:800;color:#71809d}
 h1{font-size:21px;margin:4px 0 0;font-weight:800}
 #display{min-height:145px;border-radius:28px;padding:20px 18px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.8);box-shadow:0 12px 35px rgba(83,105,150,.09);overflow:hidden}
-#expression{width:100%;text-align:right;color:#8290a9;font-size:19px;min-height:27px;overflow-x:auto;white-space:nowrap}
-#result{width:100%;text-align:right;font-size:clamp(38px,10vw,58px);font-weight:500;letter-spacing:-2px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
-#keys{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,minmax(48px,1fr));gap:10px}
-.key{border:1px solid rgba(255,255,255,.78);border-radius:22px;background:rgba(255,255,255,.43);color:#35425c;font-size:23px;font-weight:600;box-shadow:0 7px 20px rgba(81,103,148,.08);padding:0;touch-action:manipulation}
+#expression{width:100%;text-align:right;color:#8290a9;font-size:19px;min-height:27px;overflow:hidden;white-space:nowrap;transition:font-size .12s ease}
+#result{width:100%;text-align:right;font-size:58px;font-weight:500;letter-spacing:-2px;white-space:nowrap;overflow:hidden;scrollbar-width:none;transition:font-size .12s ease}
+#keys{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:9px;align-items:center;justify-items:center}
+.key{width:min(100%,88px);height:min(100%,88px);aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;justify-self:center;align-self:center;border:1px solid rgba(255,255,255,.78);border-radius:50%!important;background:rgba(255,255,255,.43);color:#35425c;font-size:23px;font-weight:600;box-shadow:0 7px 20px rgba(81,103,148,.08);padding:0;touch-action:manipulation;overflow:visible}
 .key:active{transform:scale(.96)}
 .key.op{color:#5278d5;background:rgba(215,228,255,.58)}
 .key.action{color:#6e7c96;font-size:18px}
 .key.equal{background:var(--accent);color:white;border-color:rgba(255,255,255,.7)}
-.key.zero{grid-column:span 2}
+.key.zero{grid-column:auto}
 nav[data-glass=tabs]{display:flex;gap:4px;padding:6px;border-radius:27px;background:rgba(255,255,255,.36);border:1px solid rgba(255,255,255,.8);box-shadow:0 10px 28px rgba(81,103,148,.12)}
 nav[data-glass=tabs] button{flex:1;min-width:0;border:0;border-radius:22px;background:transparent;color:#73819b;padding:12px 4px;font-size:12px;font-weight:700}
 nav[data-glass=tabs] button.active{color:#24314a}
@@ -35,7 +35,7 @@ nav[data-glass=tabs] button.active{color:#24314a}
 .setting{display:flex;justify-content:space-between;align-items:center;padding:15px 16px;margin-bottom:9px;border-radius:18px;background:rgba(255,255,255,.48);border:1px solid rgba(255,255,255,.8)}
 .colors{display:flex;gap:12px;padding:14px}
 .dot{width:34px;height:34px;border-radius:50%;border:2px solid white;box-shadow:0 2px 8px #0002}
-@media(max-height:700px){#app{gap:9px;padding-top:10px}#display{min-height:110px;padding:12px 16px}#keys{gap:7px}.key{border-radius:18px}nav[data-glass=tabs] button{padding:9px 3px}}
+@media(max-height:700px){#app{gap:9px;padding-top:10px}#display{min-height:100px;padding:12px 16px}#keys{gap:6px}.key{width:min(100%,74px);height:min(100%,74px);border-radius:50%!important;font-size:21px}nav[data-glass=tabs] button{padding:9px 3px}}
 </style>
 </head>
 <body>
@@ -59,8 +59,8 @@ nav[data-glass=tabs] button.active{color:#24314a}
 (()=>{if(window.LiquidGlass){LiquidGlass.config.sound=.45;}
 let current='0',stored=null,operator=null,reset=false,history=[];
 const result=document.getElementById('result'),expression=document.getElementById('expression');
-const fmt=n=>{if(!Number.isFinite(n))return 'Ошибка';return Number(n.toPrecision(12)).toString().replace('.',',')};
-function render(){result.textContent=current.replace('.',',');expression.textContent=stored!==null?fmt(stored)+' '+({'+':'+','-':'−','*':'×','/':'÷'}[operator]||'') : '';result.scrollLeft=result.scrollWidth;}
+const fmt=n=>{if(!Number.isFinite(n))return 'Ошибка';return Number(n.toPrecision(15)).toString().replace('.',',')};
+function fitText(el,maxSize,minSize){const available=Math.max(80,el.clientWidth);let size=maxSize;el.style.fontSize=size+'px';while(el.scrollWidth>available&&size>minSize){size-=1;el.style.fontSize=size+'px';}}\nfunction render(){result.textContent=current.replace('.',',');expression.textContent=stored!==null?fmt(stored)+' '+({'+':'+','-':'−','*':'×','/':'÷'}[operator]||'') : '';fitText(result,58,17);fitText(expression,19,12);result.scrollLeft=0;expression.scrollLeft=0;}
 function calculate(){if(stored===null||!operator)return;const a=stored,b=Number(current);let v=operator==='+'?a+b:operator==='-'?a-b:operator==='*'?a*b:a/b;const line=fmt(a)+' '+operator+' '+fmt(b);current=fmt(v).replace(',','.');history.unshift({line,value:fmt(v)});history=history.slice(0,100);stored=null;operator=null;reset=true;render();renderHistory();}
 function press(k){if(k==='AC'){current='0';stored=null;operator=null;reset=false;}
 else if(k==='sign'){current=String(-Number(current));}
@@ -68,7 +68,7 @@ else if(k==='%'){current=String(Number(current)/100);}
 else if(k==='='){calculate();return;}
 else if(['+','-','*','/'].includes(k)){if(stored!==null&&operator)calculate();stored=Number(current);operator=k;reset=true;}
 else if(k==='.'){if(reset){current='0.';reset=false;}else if(!current.includes('.'))current+='.';}
-else if(/^\d$/.test(k)){if(reset||current==='0'||current==='Ошибка'){current=k;reset=false;}else if(current.replace('-','').length<14)current+=k;}
+else if(/^\d$/.test(k)){if(reset||current==='0'||current==='Ошибка'){current=k;reset=false;}else if(current.replace(/[-.]/g,'').length<30)current+=k;}
 render();}
 document.querySelectorAll('[data-key]').forEach(b=>b.addEventListener('click',()=>press(b.dataset.key)));
 document.addEventListener('keydown',e=>{if(/^\d$/.test(e.key)||['.','+','-','*','/','%'].includes(e.key))press(e.key);else if(e.key==='Enter'||e.key==='=')press('=');else if(e.key==='Escape')press('AC');else if(e.key==='Backspace'){current=current.length>1?current.slice(0,-1):'0';render();}});
