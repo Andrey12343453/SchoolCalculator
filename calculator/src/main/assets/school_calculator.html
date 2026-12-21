@@ -52,7 +52,17 @@ nav[data-glass=tabs] button.active{color:#24314a}
 </div></section>
 <section class="page" id="historyPage"><div id="historyList"></div><button data-glass="button" class="key action" id="clearHistory" style="min-height:52px;margin-top:12px">Очистить историю</button></section>
 <section class="page" id="toolsPage"><div class="setting">Квадратный корень <button data-glass="button" class="key op" style="padding:10px 18px" data-tool="sqrt">√</button></div><div class="setting">Квадрат числа <button data-glass="button" class="key op" style="padding:10px 18px" data-tool="square">x²</button></div><div class="setting">Обратное число <button data-glass="button" class="key op" style="padding:10px 18px" data-tool="inverse">1/x</button></div><div class="setting">π <button data-glass="button" class="key op" style="padding:10px 18px" data-tool="pi">π</button></div></section>
-<section class="page" id="settingsPage"><div class="setting">Звуки нажатий <input id="soundToggle" type="checkbox"></div><div class="setting">Тактильный отклик <input id="hapticToggle" type="checkbox" checked></div><div class="setting" style="display:block">Цвет стекла<div class="colors"><button data-glass="button" class="dot" data-color="#7e9fff" style="background:#7e9fff"></button><button data-glass="button" class="dot" data-color="#9b83ff" style="background:#9b83ff"></button><button data-glass="button" class="dot" data-color="#55b9ee" style="background:#55b9ee"></button><button data-glass="button" class="dot" data-color="#ff9b72" style="background:#ff9b72"></button></div></div></section>
+<section class="page" id="settingsPage">
+<div class="setting">Звуки нажатий <input id="soundToggle" type="checkbox"></div>
+<div class="setting">Тактильный отклик <input id="hapticToggle" type="checkbox" checked></div>
+<div class="setting" style="display:block">Цвет стекла<div class="colors"><button data-glass="button" class="dot" data-color="#7e9fff" style="background:#7e9fff"></button><button data-glass="button" class="dot" data-color="#9b83ff" style="background:#9b83ff"></button><button data-glass="button" class="dot" data-color="#55b9ee" style="background:#55b9ee"></button><button data-glass="button" class="dot" data-color="#ff9b72" style="background:#ff9b72"></button></div></div>
+<div class="setting" style="display:block">
+  <div style="font-weight:700">Обновления School Calculator</div>
+  <div style="font-size:12px;color:#8290a9;margin-top:5px">Проверка новой версии через GitHub</div>
+  <button data-glass="button" class="key action" id="checkUpdates" style="width:100%;height:auto;aspect-ratio:auto;border-radius:20px;padding:14px;margin-top:12px">Проверить обновления</button>
+  <div id="updateStatus" style="font-size:12px;color:#71809d;margin-top:10px;line-height:1.4">Проверяй обновления вручную или дождись автоматической проверки.</div>
+</div>
+</section>
 <nav data-glass="tabs"><button class="active" data-page="calcPage">⌗<br>Счёт</button><button data-page="historyPage">◷<br>История</button><button data-page="toolsPage">∑<br>Инструменты</button><button data-page="settingsPage">⚙<br>Настройки</button></nav>
 </main>
 <script>
@@ -77,6 +87,9 @@ document.getElementById('clearHistory').onclick=()=>{history=[];renderHistory();
 document.querySelectorAll('nav[data-glass=tabs] button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(b.dataset.page).classList.add('active');document.getElementById('pageTitle').textContent=b.textContent.replace(/\n/g,' ').trim();}));
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{let n=Number(current),t=b.dataset.tool;if(t==='sqrt')current=fmt(Math.sqrt(n)).replace(',','.');if(t==='square')current=fmt(n*n).replace(',','.');if(t==='inverse')current=fmt(1/n).replace(',','.');if(t==='pi')current=String(Math.PI);render();});
 document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{document.documentElement.style.setProperty('--accent',b.dataset.color);document.documentElement.style.setProperty('--glass-accent',b.dataset.color);});
+const updateButton=document.getElementById('checkUpdates');
+window.setUpdateStatus=function(message){const status=document.getElementById('updateStatus');if(status)status.textContent=message;};
+updateButton.addEventListener('click',()=>{window.setUpdateStatus('Проверяем обновления на GitHub…');if(window.SchoolCalculatorUpdater&&window.SchoolCalculatorUpdater.checkForUpdates){window.SchoolCalculatorUpdater.checkForUpdates();}else{window.setUpdateStatus('Служба обновлений недоступна. Перезапусти приложение.');}});
 render();renderHistory();
 })();
 </script>
