@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#eef3fb">
+<title>School Calculator</title>
+<script src="liquid-glass.min.js"></script>
+<style>
+:root{color-scheme:light;--accent:#7e9fff;--glass-accent:var(--accent);--glass-depth:34;--glass-bezel:25;--glass-blur:2;--glass-profile:lip;--glass-drop-zoom:1.16;--glass-drop-grow:.2;--glass-drop-speed:19;--glass-drop-glint:.9;--glass-drop-smear:.9;--glass-shine:.34;--glass-rainbow:.5;--glass-contrast:1.08;--glass-bright:1.08}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Roboto,"Arial",sans-serif;color:#24314a;background:radial-gradient(ellipse at 15% 10%,#fff 0%,transparent 42%),radial-gradient(ellipse at 90% 30%,#dce7ff 0%,transparent 45%),linear-gradient(145deg,#eef3fb,#e5ebf7)}
+#app{height:100dvh;max-width:560px;margin:auto;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 14px);display:flex;flex-direction:column;gap:14px}
+header{display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-weight:800;color:#71809d}
+h1{font-size:21px;margin:4px 0 0;font-weight:800}
+#display{min-height:145px;border-radius:28px;padding:20px 18px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.8);box-shadow:0 12px 35px rgba(83,105,150,.09);overflow:hidden}
+#expression{width:100%;text-align:right;color:#8290a9;font-size:19px;min-height:27px;overflow-x:auto;white-space:nowrap}
+#result{width:100%;text-align:right;font-size:clamp(38px,10vw,58px);font-weight:500;letter-spacing:-2px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+#keys{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,minmax(48px,1fr));gap:10px}
+.key{border:1px solid rgba(255,255,255,.78);border-radius:22px;background:rgba(255,255,255,.43);color:#35425c;font-size:23px;font-weight:600;box-shadow:0 7px 20px rgba(81,103,148,.08);padding:0;touch-action:manipulation}
+.key:active{transform:scale(.96)}
+.key.op{color:#5278d5;background:rgba(215,228,255,.58)}
+.key.action{color:#6e7c96;font-size:18px}
+.key.equal{background:var(--accent);color:white;border-color:rgba(255,255,255,.7)}
+.key.zero{grid-column:span 2}
+nav[data-glass=tabs]{display:flex;gap:4px;padding:6px;border-radius:27px;background:rgba(255,255,255,.36);border:1px solid rgba(255,255,255,.8);box-shadow:0 10px 28px rgba(81,103,148,.12)}
+nav[data-glass=tabs] button{flex:1;min-width:0;border:0;border-radius:22px;background:transparent;color:#73819b;padding:12px 4px;font-size:12px;font-weight:700}
+nav[data-glass=tabs] button.active{color:#24314a}
+.page{display:none;flex:1;min-height:0;overflow:auto}
+.page.active{display:flex;flex-direction:column}
+#historyList{overflow:auto;display:flex;flex-direction:column;gap:8px}
+.history-item{padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.52);border:1px solid rgba(255,255,255,.8);font-size:14px}
+.history-item small{display:block;color:#8290a9;margin-bottom:5px}
+.setting{display:flex;justify-content:space-between;align-items:center;padding:15px 16px;margin-bottom:9px;border-radius:18px;background:rgba(255,255,255,.48);border:1px solid rgba(255,255,255,.8)}
+.colors{display:flex;gap:12px;padding:14px}
+.dot{width:34px;height:34px;border-radius:50%;border:2px solid white;box-shadow:0 2px 8px #0002}
+@media(max-height:700px){#app{gap:9px;padding-top:10px}#display{min-height:110px;padding:12px 16px}#keys{gap:7px}.key{border-radius:18px}nav[data-glass=tabs] button{padding:9px 3px}}
+</style>
+</head>
+<body>
+<main id="app">
+<header><div><div class="brand">SCHOOL ECOSYSTEM</div><h1 id="pageTitle">Калькулятор</h1></div><div style="font-size:24px">⌗</div></header>
+<section class="page active" id="calcPage">
+<div id="display"><div id="expression"></div><div id="result">0</div></div>
+<div id="keys">
+<button class="key action" data-key="AC">AC</button><button class="key action" data-key="sign">±</button><button class="key action" data-key="%">%</button><button class="key op" data-key="/">÷</button>
+<button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button><button class="key op" data-key="*">×</button>
+<button class="key" data-key="4">4</button><button class="key" data-key="5">5</button><button class="key" data-key="6">6</button><button class="key op" data-key="-">−</button>
+<button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button><button class="key op" data-key="+">+</button>
+<button class="key zero" data-key="0">0</button><button class="key" data-key=".">,</button><button class="key equal" data-key="=">=</button>
+</div></section>
+<section class="page" id="historyPage"><div id="historyList"></div><button class="key action" id="clearHistory" style="min-height:52px;margin-top:12px">Очистить историю</button></section>
+<section class="page" id="toolsPage"><div class="setting">Квадратный корень <button class="key op" style="padding:10px 18px" data-tool="sqrt">√</button></div><div class="setting">Квадрат числа <button class="key op" style="padding:10px 18px" data-tool="square">x²</button></div><div class="setting">Обратное число <button class="key op" style="padding:10px 18px" data-tool="inverse">1/x</button></div><div class="setting">π <button class="key op" style="padding:10px 18px" data-tool="pi">π</button></div></section>
+<section class="page" id="settingsPage"><div class="setting">Звуки нажатий <input id="soundToggle" type="checkbox"></div><div class="setting">Тактильный отклик <input id="hapticToggle" type="checkbox" checked></div><div class="setting" style="display:block">Цвет стекла<div class="colors"><button class="dot" data-color="#7e9fff" style="background:#7e9fff"></button><button class="dot" data-color="#9b83ff" style="background:#9b83ff"></button><button class="dot" data-color="#55b9ee" style="background:#55b9ee"></button><button class="dot" data-color="#ff9b72" style="background:#ff9b72"></button></div></div></section>
+<nav data-glass="tabs"><button class="active" data-page="calcPage">⌗<br>Счёт</button><button data-page="historyPage">◷<br>История</button><button data-page="toolsPage">∑<br>Инструменты</button><button data-page="settingsPage">⚙<br>Настройки</button></nav>
+</main>
+<script>
+(()=>{if(window.LiquidGlass){LiquidGlass.config.sound=.45;}
+let current='0',stored=null,operator=null,reset=false,history=[];
+const result=document.getElementById('result'),expression=document.getElementById('expression');
+const fmt=n=>{if(!Number.isFinite(n))return 'Ошибка';return Number(n.toPrecision(12)).toString().replace('.',',')};
+function render(){result.textContent=current.replace('.',',');expression.textContent=stored!==null?fmt(stored)+' '+({'+':'+','-':'−','*':'×','/':'÷'}[operator]||'') : '';result.scrollLeft=result.scrollWidth;}
+function calculate(){if(stored===null||!operator)return;const a=stored,b=Number(current);let v=operator==='+'?a+b:operator==='-'?a-b:operator==='*'?a*b:a/b;const line=fmt(a)+' '+operator+' '+fmt(b);current=fmt(v).replace(',','.');history.unshift({line,value:fmt(v)});history=history.slice(0,100);stored=null;operator=null;reset=true;render();renderHistory();}
+function press(k){if(k==='AC'){current='0';stored=null;operator=null;reset=false;}
+else if(k==='sign'){current=String(-Number(current));}
+else if(k==='%'){current=String(Number(current)/100);}
+else if(k==='='){calculate();return;}
+else if(['+','-','*','/'].includes(k)){if(stored!==null&&operator)calculate();stored=Number(current);operator=k;reset=true;}
+else if(k==='.'){if(reset){current='0.';reset=false;}else if(!current.includes('.'))current+='.';}
+else if(/^\d$/.test(k)){if(reset||current==='0'||current==='Ошибка'){current=k;reset=false;}else if(current.replace('-','').length<14)current+=k;}
+render();}
+document.querySelectorAll('[data-key]').forEach(b=>b.addEventListener('click',()=>press(b.dataset.key)));
+document.addEventListener('keydown',e=>{if(/^\d$/.test(e.key)||['.','+','-','*','/','%'].includes(e.key))press(e.key);else if(e.key==='Enter'||e.key==='=')press('=');else if(e.key==='Escape')press('AC');else if(e.key==='Backspace'){current=current.length>1?current.slice(0,-1):'0';render();}});
+function renderHistory(){const el=document.getElementById('historyList');el.innerHTML=history.length?history.map(h=>'<div class="history-item"><small>'+h.line+'</small><b>'+h.value+'</b></div>').join(''):'<div class="history-item">Пока нет вычислений</div>';}
+document.getElementById('clearHistory').onclick=()=>{history=[];renderHistory();};
+document.querySelectorAll('nav[data-glass=tabs] button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(b.dataset.page).classList.add('active');document.getElementById('pageTitle').textContent=b.textContent.replace(/\n/g,' ').trim();}));
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{let n=Number(current),t=b.dataset.tool;if(t==='sqrt')current=fmt(Math.sqrt(n)).replace(',','.');if(t==='square')current=fmt(n*n).replace(',','.');if(t==='inverse')current=fmt(1/n).replace(',','.');if(t==='pi')current=String(Math.PI);render();});
+document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{document.documentElement.style.setProperty('--accent',b.dataset.color);document.documentElement.style.setProperty('--glass-accent',b.dataset.color);});
+render();renderHistory();
+})();
+</script>
+</body></html>
