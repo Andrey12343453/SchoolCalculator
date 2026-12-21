@@ -2,12 +2,13 @@ package com.schoolcalculator
 
 import android.app.Activity
 import android.os.Bundle
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.graphics.Color
 import android.view.View
-import android.view.Window
+import org.json.JSONObject
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
@@ -26,6 +27,12 @@ class MainActivity : Activity() {
             settings.domStorageEnabled = true
             settings.allowFileAccess = true
             settings.allowContentAccess = false
+            addJavascriptInterface(object {
+                @JavascriptInterface
+                fun checkForUpdates() {
+                    UpdateChecker.check(this@MainActivity, true, this@MainActivity::updatePageStatus)
+                }
+            }, "SchoolCalculatorUpdater")
             webViewClient = WebViewClient()
             webChromeClient = WebChromeClient()
             loadUrl("file:///android_asset/school_calculator.html")
@@ -33,12 +40,30 @@ class MainActivity : Activity() {
         setContentView(webView)
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (::webView.isInitialized) UpdateChecker.check(this, false)
+    }
+
+    private fun updatePageStatus(message: String) {
+        if (!::webView.isInitialized) return
+        val safeMessage = JSONObject.quote(message)
+        webView.post {
+            webView.evaluateJavascript(
+                "window.setUpdateStatus && window.setUpdateStatus($safeMessage);",
+                null
+            )
+        }
+    }
+
+    @Suppress("DEPRECATION")
     override fun onBackPressed() {
         if (::webView.isInitialized && webView.canGoBack()) webView.goBack() else super.onBackPressed()
     }
 
     override fun onDestroy() {
         if (::webView.isInitialized) {
+            webView.removeJavascriptInterface("SchoolCalculatorUpdater")
             webView.loadUrl("about:blank")
             webView.destroy()
         }
